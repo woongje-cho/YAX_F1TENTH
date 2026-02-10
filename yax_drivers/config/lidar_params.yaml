@@ -1,0 +1,61 @@
+# Hokuyo UST-10LX LiDAR Parameters
+# YAX F1TENTH - Yonsei Autonomous eXperience
+
+urg_node2:
+  ros__parameters:
+    # Connection settings
+    ip_address: "192.168.0.10"
+    ip_port: 10940
+    serial_port: ""  # Not used for Ethernet connection
+    serial_baud: 115200
+
+    # Sensor frame
+    laser_frame_id: "laser"
+    
+    # Scan parameters
+    angle_min: -2.356194  # -135 degrees in radians
+    angle_max: 2.356194   # +135 degrees in radians
+    angle_increment: 0.004363  # 0.25 degrees in radians
+    
+    # Range settings (UST-10LX specs)
+    range_min: 0.06   # 6cm minimum range
+    range_max: 10.0   # 10m maximum range
+    
+    # Timing
+    time_offset: 0.0
+    scan_time: 0.025  # 40Hz scan rate
+    
+    # Quality settings
+    cluster: 1        # Number of adjacent scans to cluster
+    skip: 0           # Number of scans to skip
+    
+    # Intensity data
+    publish_intensity: true
+    publish_multiecho: false
+    
+    # Diagnostics
+    diagnostics_tolerance: 0.05
+    diagnostics_window_time: 5.0
+
+# LiDAR processor node parameters
+lidar_processor:
+  ros__parameters:
+    # Input/Output topics
+    input_topic: "/scan"
+    output_topic: "/scan_filtered"
+    
+    # Filtering parameters
+    min_range: 0.1    # Ignore readings closer than 10cm
+    max_range: 8.0    # Ignore readings farther than 8m
+    
+    # Noise filtering
+    median_filter_size: 3
+    outlier_filter_enabled: true
+    outlier_std_dev_threshold: 2.0
+    
+    # Downsampling (optional)
+    downsample_enabled: false
+    downsample_factor: 2
+    
+    # Frame transformation
+    target_frame: "base_link"

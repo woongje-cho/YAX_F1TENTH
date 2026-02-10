@@ -1,0 +1,93 @@
+# Intel RealSense D435 Camera Parameters
+# YAX F1TENTH - Yonsei Autonomous eXperience
+# Optimized for Jetson Orin Nano
+
+realsense2_camera:
+  ros__parameters:
+    # Device settings
+    serial_no: ""           # Auto-detect first available camera
+    usb_port_id: ""
+    device_type: "d435"
+    
+    # Frame settings
+    camera_name: "camera"
+    base_frame_id: "camera_link"
+    odom_frame_id: "odom"
+    
+    # Color stream (RGB)
+    enable_color: true
+    rgb_camera.profile: "640x480x30"  # Jetson-optimized resolution
+    rgb_camera.color_format: "RGB8"
+    rgb_camera.enable_auto_exposure: true
+    
+    # Depth stream
+    enable_depth: true
+    depth_module.profile: "640x480x30"
+    depth_module.enable_auto_exposure: true
+    
+    # Infrared streams (usually disabled for racing)
+    enable_infra1: false
+    enable_infra2: false
+    
+    # IMU (D435 doesn't have IMU, but setting for compatibility)
+    enable_gyro: false
+    enable_accel: false
+    
+    # Point cloud (disabled for performance on Jetson)
+    pointcloud.enable: false
+    
+    # Alignment
+    align_depth.enable: true  # Align depth to color frame
+    
+    # Quality settings
+    depth_module.emitter_enabled: 1
+    depth_module.laser_power: 150  # 0-360, adjust for lighting
+    
+    # Filters for depth quality
+    decimation_filter.enable: true
+    spatial_filter.enable: true
+    temporal_filter.enable: true
+    hole_filling_filter.enable: false
+    
+    # Performance settings for Jetson
+    json_file_path: ""
+    enable_sync: true
+    publish_tf: true
+    tf_publish_rate: 0.0  # Use static TF
+    
+    # Diagnostics
+    diagnostics_period: 1.0
+
+# Camera processor node parameters  
+camera_processor:
+  ros__parameters:
+    # Input/Output topics
+    input_topic: "/camera/color/image_raw"
+    output_topic: "/camera/image_processed"
+    
+    # Image preprocessing for ML
+    target_width: 160
+    target_height: 120
+    
+    # Normalization (ImageNet style)
+    normalize: true
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    
+    # Optional preprocessing
+    apply_gaussian_blur: false
+    gaussian_kernel_size: 3
+    apply_histogram_equalization: false
+    
+    # Color conversion
+    convert_to_grayscale: false
+    
+    # Cropping (for removing hood/sky from racing view)
+    crop_enabled: true
+    crop_top: 60      # Remove top 60 pixels (sky)
+    crop_bottom: 0    # Keep bottom
+    crop_left: 0
+    crop_right: 0
+    
+    # Frame rate control
+    max_publish_rate: 30.0

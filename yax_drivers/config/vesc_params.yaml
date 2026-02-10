@@ -1,0 +1,88 @@
+# VESC 6+ Motor Controller Parameters
+# YAX F1TENTH - Yonsei Autonomous eXperience
+
+vesc_driver:
+  ros__parameters:
+    # Serial connection
+    port: "/dev/sensors/vesc"
+    baudrate: 115200
+    
+    # Frame IDs
+    odom_frame: "odom"
+    base_frame: "base_link"
+    
+    # Servo settings (steering)
+    servo_min: 0.15      # Minimum servo position (full right)
+    servo_max: 0.85      # Maximum servo position (full left)
+    servo_center: 0.50   # Center position (straight)
+    
+    # Speed settings
+    speed_min: -3.0      # Minimum speed (reverse) m/s
+    speed_max: 3.0       # Maximum speed (forward) m/s
+    
+    # ERPM (Electrical RPM) to speed conversion
+    # speed = erpm / erpm_gain
+    # For F1TENTH: erpm_gain ≈ 4614 (depends on motor and gearing)
+    erpm_gain: 4614.0
+    
+    # Steering angle conversion
+    # Ackermann steering: servo_position = center + (angle * gain)
+    steering_angle_to_servo_gain: -1.0
+    
+    # Tachometer settings
+    tachometer_gain: 1.0  # Pulses per revolution
+    
+    # Current limits
+    current_max: 20.0     # Maximum motor current (A)
+    brake_current_max: 10.0
+    
+    # Duty cycle limits
+    duty_cycle_min: -0.95
+    duty_cycle_max: 0.95
+
+vesc_ackermann:
+  ros__parameters:
+    # Ackermann geometry
+    wheelbase: 0.33           # Distance between axles (m)
+    steering_angle_max: 0.43  # Maximum steering angle (rad) ≈ 25 degrees
+    
+    # Speed limits for safety
+    speed_max: 3.0
+    speed_min: -1.0           # Slower reverse
+    
+    # Acceleration limits
+    accel_max: 2.5            # Maximum acceleration (m/s^2)
+    decel_max: 5.0            # Maximum deceleration (m/s^2)
+    
+    # Topic configuration
+    ackermann_cmd_topic: "/drive"
+    odom_topic: "/odom"
+    servo_cmd_topic: "/commands/servo/position"
+    motor_cmd_topic: "/commands/motor/speed"
+    
+    # Odometry settings
+    publish_odom: true
+    publish_tf: true
+    odom_frame: "odom"
+    base_frame: "base_link"
+    
+    # Control mode
+    # Options: "speed", "duty_cycle", "current"
+    control_mode: "speed"
+
+# VESC safety limits (applied by safety_node)
+vesc_safety:
+  ros__parameters:
+    # Emergency stop distance
+    emergency_stop_distance: 0.3  # Stop if obstacle within 30cm
+    
+    # Speed reduction zone
+    slow_down_distance: 1.0       # Reduce speed if obstacle within 1m
+    slow_down_speed_factor: 0.5   # Reduce to 50% speed
+    
+    # Timeout watchdog
+    command_timeout: 0.5          # Stop if no command for 500ms
+    
+    # Hardware limits
+    max_speed_limit: 3.0
+    max_steering_angle_limit: 0.43

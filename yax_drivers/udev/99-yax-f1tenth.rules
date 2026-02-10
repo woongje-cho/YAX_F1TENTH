@@ -1,0 +1,117 @@
+# YAX F1TENTH udev Rules
+# Yonsei Autonomous eXperience
+#
+# Installation:
+#   sudo cp 99-yax-f1tenth.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+#
+# After installation, devices will appear at:
+#   /dev/sensors/vesc     - VESC motor controller
+#   /dev/sensors/imu      - IMU (if USB connected)
+#   /dev/sensors/gps      - GPS (if USB connected)
+#   /dev/sensors/arduino  - Arduino (if used for additional sensors)
+
+# ============================================
+# VESC 6+ Motor Controller
+# ============================================
+# VESC appears as STM32 Virtual COM Port
+# Vendor ID: 0483 (STMicroelectronics)
+# Product ID: 5740 (Virtual COM Port)
+
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", \
+    SYMLINK+="sensors/vesc", MODE="0666", GROUP="dialout"
+
+# Alternative VESC identification by serial number (if multiple VESCs)
+# Find serial with: udevadm info -a /dev/ttyACM0 | grep serial
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="0483", ATTRS{serial}=="YOUR_SERIAL_HERE", \
+#     SYMLINK+="sensors/vesc", MODE="0666"
+
+# ============================================
+# IMU Sensors (Common USB IMUs)
+# ============================================
+
+# Sparkfun 9DoF Razor IMU
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1b4f", ATTRS{idProduct}=="9d0f", \
+    SYMLINK+="sensors/imu", MODE="0666", GROUP="dialout"
+
+# Adafruit BNO055
+SUBSYSTEM=="tty", ATTRS{idVendor}=="239a", \
+    SYMLINK+="sensors/imu", MODE="0666", GROUP="dialout"
+
+# MPU6050/MPU9250 via Arduino
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0043", \
+    SYMLINK+="sensors/arduino_imu", MODE="0666", GROUP="dialout"
+
+# ============================================
+# GPS Receivers (if used)
+# ============================================
+
+# U-blox GPS
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1546", \
+    SYMLINK+="sensors/gps", MODE="0666", GROUP="dialout"
+
+# Generic USB GPS
+SUBSYSTEM=="tty", ATTRS{idVendor}=="067b", ATTRS{idProduct}=="2303", \
+    SYMLINK+="sensors/gps", MODE="0666", GROUP="dialout"
+
+# ============================================
+# Arduino / Teensy (for additional sensors)
+# ============================================
+
+# Arduino Uno
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0001", \
+    SYMLINK+="sensors/arduino", MODE="0666", GROUP="dialout"
+
+# Arduino Mega
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", \
+    SYMLINK+="sensors/arduino", MODE="0666", GROUP="dialout"
+
+# Teensy 4.0
+SUBSYSTEM=="tty", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="0483", \
+    SYMLINK+="sensors/teensy", MODE="0666", GROUP="dialout"
+
+# ============================================
+# Intel RealSense Camera (USB permissions)
+# ============================================
+
+# RealSense D435/D435i
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="8086", ATTRS{idProduct}=="0b07", \
+    MODE="0666", GROUP="plugdev"
+
+# RealSense D415
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="8086", ATTRS{idProduct}=="0ad3", \
+    MODE="0666", GROUP="plugdev"
+
+# ============================================
+# Hokuyo LiDAR (Ethernet - no udev needed)
+# ============================================
+# Hokuyo UST-10LX uses Ethernet connection
+# Configure static IP on the host:
+#   IP: 192.168.0.15 (or any IP in 192.168.0.x except .10)
+#   LiDAR IP: 192.168.0.10 (default)
+#   Port: 10940
+
+# ============================================
+# Generic FTDI USB-Serial Adapters
+# ============================================
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", \
+    MODE="0666", GROUP="dialout"
+
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015", \
+    MODE="0666", GROUP="dialout"
+
+# ============================================
+# Joystick / Gamepad
+# ============================================
+# Logitech F710 Wireless Gamepad
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c21f", \
+    MODE="0666", GROUP="input"
+
+# Xbox Controller (wired)
+SUBSYSTEM=="input", ATTRS{idVendor}=="045e", ATTRS{idProduct}=="028e", \
+    MODE="0666", GROUP="input"
+
+# PS4 DualShock Controller
+SUBSYSTEM=="input", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="05c4", \
+    MODE="0666", GROUP="input"

@@ -1,0 +1,105 @@
+# YAX F1TENTH Vehicle Parameters
+# Yonsei Autonomous eXperience
+# 1:10 Scale Racing Platform
+
+vehicle:
+  ros__parameters:
+    # Vehicle identification
+    name: "yax_f1tenth"
+    version: "1.0"
+    
+    # Physical dimensions
+    wheelbase: 0.33           # Distance between front and rear axles (m)
+    track_width: 0.22         # Distance between left and right wheels (m)
+    wheel_radius: 0.05        # Wheel radius (m)
+    wheel_width: 0.03         # Wheel width (m)
+    
+    # Ackermann steering geometry
+    steering_angle_max: 0.43  # Maximum steering angle (rad) ≈ 25 degrees
+    steering_angle_min: -0.43
+    
+    # Speed limits
+    speed_max: 3.0            # Maximum forward speed (m/s)
+    speed_min: -1.0           # Maximum reverse speed (m/s)
+    
+    # Acceleration limits
+    accel_max: 2.5            # Maximum acceleration (m/s^2)
+    decel_max: 5.0            # Maximum deceleration (braking) (m/s^2)
+    
+    # Mass properties
+    mass: 3.5                 # Vehicle mass (kg)
+    
+    # Sensor mounting positions (relative to base_link)
+    # base_link is at the center of the rear axle, on the ground
+    
+    lidar:
+      x: 0.27                 # Forward from rear axle
+      y: 0.0                  # Centered
+      z: 0.12                 # Height above ground
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
+      frame_id: "laser"
+      
+    camera:
+      x: 0.25                 # Forward from rear axle
+      y: 0.0                  # Centered  
+      z: 0.15                 # Height above ground
+      roll: 0.0
+      pitch: 0.0              # 0 degrees (looking forward)
+      yaw: 0.0
+      frame_id: "camera_link"
+      
+    imu:
+      x: 0.165                # Center of vehicle
+      y: 0.0
+      z: 0.05
+      frame_id: "imu_link"
+
+# Frame configuration
+frames:
+  ros__parameters:
+    map_frame: "map"
+    odom_frame: "odom"
+    base_frame: "base_link"
+    laser_frame: "laser"
+    camera_frame: "camera_link"
+
+# Control parameters
+control:
+  ros__parameters:
+    # Control loop rate
+    control_rate: 40.0        # Hz
+    
+    # Teleop settings
+    teleop_max_speed: 2.0     # Reduced speed for manual control
+    teleop_max_steering: 0.35 # Reduced steering for safety
+    
+    # Autonomous settings
+    autonomous_max_speed: 3.0
+    autonomous_max_steering: 0.43
+    
+    # Command priority (higher number = higher priority)
+    priority_teleop: 10
+    priority_autonomy: 5
+    priority_safety: 100      # Safety always wins
+
+# Safety parameters
+safety:
+  ros__parameters:
+    # Emergency stop trigger distance
+    emergency_distance: 0.25  # meters
+    
+    # Slowdown zone
+    caution_distance: 0.8     # meters
+    caution_speed_factor: 0.5
+    
+    # Timeout watchdog
+    command_timeout_ms: 500
+    
+    # LiDAR sector for collision detection (front arc)
+    collision_arc_min: -1.047  # -60 degrees
+    collision_arc_max: 1.047   # +60 degrees
+    
+    # Bump sensor (if installed)
+    bump_sensor_enabled: false
